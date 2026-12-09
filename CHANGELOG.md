@@ -7,6 +7,32 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Fixed
+
+- **The CLA check can no longer leave a pull request waiting forever.** Since
+  2026-12-02 GitHub blocks `pull_request_target` by default in public
+  repositories, so the CLA run ended in `startup_failure`: no jobs, no logs,
+  and a required check that never reports does not fail a pull request, it
+  stalls it. `recheck` could not clear it either, because it only re-ran runs
+  whose conclusion was `failure`. The `recheck` path now publishes the `CLA`
+  commit status itself and re-runs `startup_failure`, `cancelled` and
+  `timed_out` runs as well.
+- Documentation links that pointed at the repository's former names:
+  `vericto/check-sql` is now `vericto/sql-check` and the CLI is
+  `vericto/cli`, not `vericto/vericto-cli`. Every `uses:` line, issue
+  template, `SECURITY.md` link, `NOTICE` and the CLA privacy notice name the
+  current paths. GitHub redirects the old ones, so nothing was broken, but a
+  `uses:` line a reader copies should name the repository that serves it. The
+  wrong-verdict and engine-security links also pointed at
+  `vericto/vericto-engine` instead of `vericto/engine`.
+
+### Added
+
+- `startup-failure-guard.yml`: a daily job that fails when any workflow run in
+  this repository ended in `startup_failure`, so a trigger the organisation's
+  Actions event policy does not allow is noticed the next day instead of after
+  days of silently blocked pull requests.
+
 ## [1.4.1] - 2026-11-16
 
 ### Changed
@@ -17,7 +43,7 @@ and this project adheres to
 ## [1.4.0] - 2026-11-10
 
 **The default CLI moves to 2.0.0, which is open source under the AGPL.**
-`uses: vericto/check-sql@v1` moves to 1.4.0. Workflows that pin `cli-version`
+`uses: vericto/sql-check@v1` moves to 1.4.0. Workflows that pin `cli-version`
 keep the version they pin. Inputs, outputs and exit codes are unchanged, and
 online checks are unchanged: they use your workspace's rules on the server's
 engine, as always. **Offline verdicts can change** (see "Upgrade notes").
@@ -30,7 +56,7 @@ engine, as always. **Offline verdicts can change** (see "Upgrade notes").
   through more equivalent SQL forms, so an offline run (`offline: true`, or no
   credential with `offline: auto`) can now fail with exit 1 on SQL it passed
   before. Examples from the
-  [CLI 1.13.0 upgrade notes](https://github.com/vericto/vericto-cli/blob/main/CHANGELOG.md#1130---2026-10-31),
+  [CLI 1.13.0 upgrade notes](https://github.com/vericto/cli/blob/main/CHANGELOG.md#1130---2026-10-31),
   with what CLI 1.12.x reported:
   - `DELETE FROM users WHERE NULL IS NULL` is BLOCKED by VERICTO-003 (was
     ALLOWED);
@@ -96,7 +122,7 @@ engine, as always. **Offline verdicts can change** (see "Upgrade notes").
 **Check SQL without an account.** A new `offline` input runs
 `vericto check --offline`: the engine built into the CLI applies Vericto's
 standard rules on the runner, with no API key, no account and no request.
-`uses: vericto/check-sql@v1` moves to 1.3.0. Workflows with a credential are
+`uses: vericto/sql-check@v1` moves to 1.3.0. Workflows with a credential are
 unchanged: they check online, as before.
 
 ### Added
@@ -141,7 +167,7 @@ unchanged: they check online, as before.
 ## [1.2.0] - 2026-10-25
 
 **The default CLI moves to 1.12.0, and Windows ARM64 runners are supported.**
-`uses: vericto/check-sql@v1` moves to 1.2.0. Workflows that pin `cli-version`
+`uses: vericto/sql-check@v1` moves to 1.2.0. Workflows that pin `cli-version`
 keep the version they pin. Inputs, outputs and exit codes are unchanged.
 
 ### Security
@@ -151,7 +177,7 @@ keep the version they pin. Inputs, outputs and exit codes are unchanged.
   to the Vericto API no longer trusts distrusted intermediates; 1.11.0 checks
   SQL files saved with a UTF-8 byte-order mark instead of letting them through
   as a parse error, and reads UTF-16 files with a BOM. See the
-  [CLI changelog](https://github.com/vericto/vericto-cli/blob/main/CHANGELOG.md#1120---2026-10-22).
+  [CLI changelog](https://github.com/vericto/cli/blob/main/CHANGELOG.md#1120---2026-10-22).
   The download is verified as before, against the release's `.sha256` file
   before extraction; the 1.12.0 assets were checked against `sha256.sum` and
   their Sigstore build attestations before this release.
@@ -199,7 +225,7 @@ action is licensed under the Apache License, Version 2.0 (SPDX `Apache-2.0`)
 instead of the Elastic License 2.0. **All previously released versions, 1.0.3
 and earlier, remain under the Elastic License 2.0.** No change in behavior:
 the inputs, outputs and the default `cli-version` (1.8.2) are those of 1.0.3.
-`uses: vericto/check-sql@v1` moves to 1.1.0.
+`uses: vericto/sql-check@v1` moves to 1.1.0.
 
 ### Changed
 - **License: Apache-2.0.** `LICENSE` is the Apache License 2.0 text from
@@ -225,7 +251,7 @@ the inputs, outputs and the default `cli-version` (1.8.2) are those of 1.0.3.
   quote-delimited strings, dollar-quoted strings, comments, prefixed literals
   and numbers, unterminated quotes) part of a literal was sent as written. In
   1.8.2 the sanitized telemetry no longer leaks literal fragments. See the
-  [CLI changelog](https://github.com/vericto/vericto-cli/blob/main/CHANGELOG.md#182---2026-10-18).
+  [CLI changelog](https://github.com/vericto/cli/blob/main/CHANGELOG.md#182---2026-10-18).
   Workflows that pin `cli-version` are unaffected and keep the version they
   pin; with a `sanitized` workspace, pin 1.8.2 or later. Nothing changes for a
   workspace in `raw` mode.
@@ -290,13 +316,13 @@ the inputs, outputs and the default `cli-version` (1.8.2) are those of 1.0.3.
 - SARIF upload to Code Scanning, with paths made relative to the repository
   root, and a job summary.
 
-[Unreleased]: https://github.com/vericto/check-sql/compare/v1.4.1...HEAD
-[1.4.1]: https://github.com/vericto/check-sql/compare/v1.4.0...v1.4.1
-[1.4.0]: https://github.com/vericto/check-sql/compare/v1.3.0...v1.4.0
-[1.3.0]: https://github.com/vericto/check-sql/compare/v1.2.0...v1.3.0
-[1.2.0]: https://github.com/vericto/check-sql/compare/v1.1.0...v1.2.0
-[1.1.0]: https://github.com/vericto/check-sql/compare/v1.0.3...v1.1.0
-[1.0.3]: https://github.com/vericto/check-sql/compare/v1.0.2...v1.0.3
-[1.0.2]: https://github.com/vericto/check-sql/compare/v1.0.1...v1.0.2
-[1.0.1]: https://github.com/vericto/check-sql/compare/v1.0.0...v1.0.1
-[1.0.0]: https://github.com/vericto/check-sql/releases/tag/v1.0.0
+[Unreleased]: https://github.com/vericto/sql-check/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/vericto/sql-check/compare/v1.4.0...v1.4.1
+[1.4.0]: https://github.com/vericto/sql-check/compare/v1.3.0...v1.4.0
+[1.3.0]: https://github.com/vericto/sql-check/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/vericto/sql-check/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/vericto/sql-check/compare/v1.0.3...v1.1.0
+[1.0.3]: https://github.com/vericto/sql-check/compare/v1.0.2...v1.0.3
+[1.0.2]: https://github.com/vericto/sql-check/compare/v1.0.1...v1.0.2
+[1.0.1]: https://github.com/vericto/sql-check/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/vericto/sql-check/releases/tag/v1.0.0

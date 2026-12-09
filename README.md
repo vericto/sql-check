@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
-      - uses: vericto/check-sql@v1
+      - uses: vericto/sql-check@v1
         with: { offline: true, upload-sarif: false }
 ```
 
@@ -34,7 +34,7 @@ workspace's rules. See [Offline and online](#offline-and-online).
 
 ## How it works
 
-The action wraps [`vericto check`](https://github.com/vericto/vericto-cli) from
+The action wraps [`vericto check`](https://github.com/vericto/cli) from
 the Vericto CLI. It downloads a pinned CLI release, verifies its SHA-256 before
 extracting it, runs the check and uploads the SARIF report.
 
@@ -73,7 +73,7 @@ jobs:
         with:
           fetch-depth: 0 # full history, so the PR's changed files can be diffed
 
-      - uses: vericto/check-sql@v1
+      - uses: vericto/sql-check@v1
         with:
           offline: true
 ```
@@ -102,7 +102,7 @@ recorded in the dashboard.
 3. In the workflow above, pass the key instead of `offline: true`:
 
 ```yaml
-      - uses: vericto/check-sql@v1
+      - uses: vericto/sql-check@v1
         with:
           api-key: ${{ secrets.VERICTO_API_KEY }}
 ```
@@ -135,7 +135,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: vericto/check-sql@v1
+      - uses: vericto/sql-check@v1
         with:
           oidc: true
           workspace: ws_123
@@ -163,7 +163,7 @@ result says so: the CLI titles its annotations `Vericto (offline)`, the SARIF
 and JSON reports carry `"mode": "offline"` and the engine version, the job
 summary has a `Mode` row, and the `mode` output is `offline`. Offline needs
 CLI 1.9.0 or later (1.11.0 on Windows runners); the default, 2.0.0, has it.
-The CLI's [offline mode](https://github.com/vericto/vericto-cli#offline-mode)
+The CLI's [offline mode](https://github.com/vericto/cli#offline-mode)
 has the details.
 
 ### Which mode a run uses
@@ -210,7 +210,7 @@ has the details.
 
 `fail_on` (which severity fails the run) is read from `.vericto.toml`; the
 default is to fail only on BLOCKED findings. See the
-[CLI's project config](https://github.com/vericto/vericto-cli#project-config-verictotoml).
+[CLI's project config](https://github.com/vericto/cli#project-config-verictotoml).
 
 ## Outputs
 
@@ -262,7 +262,7 @@ on:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: vericto/check-sql@v1
+      - uses: vericto/sql-check@v1
         with:
           api-key: ${{ secrets.VERICTO_API_KEY }}
           dialect: mysql
@@ -271,7 +271,7 @@ on:
 ### Explicit files
 
 ```yaml
-      - uses: vericto/check-sql@v1
+      - uses: vericto/sql-check@v1
         with:
           api-key: ${{ secrets.VERICTO_API_KEY }}
           files: |
@@ -292,7 +292,7 @@ git add .vericto-baseline.json
 ```
 
 ```yaml
-      - uses: vericto/check-sql@v1
+      - uses: vericto/sql-check@v1
         with:
           api-key: ${{ secrets.VERICTO_API_KEY }}
           baseline: .vericto-baseline.json
@@ -306,7 +306,7 @@ findings and needs an account; offline, use the inline suppression.
 ### A subdirectory in a monorepo
 
 ```yaml
-      - uses: vericto/check-sql@v1
+      - uses: vericto/sql-check@v1
         with:
           api-key: ${{ secrets.VERICTO_API_KEY }}
           working-directory: services/billing
@@ -320,7 +320,7 @@ land on the right files.
 
 ```yaml
       - id: vericto
-        uses: vericto/check-sql@v1
+        uses: vericto/sql-check@v1
         continue-on-error: true
         with:
           api-key: ${{ secrets.VERICTO_API_KEY }}
@@ -331,7 +331,7 @@ land on the right files.
 ### GitLab and other CI systems
 
 This action is for GitHub Actions. On GitLab CI, run the CLI directly with
-`--format gitlab-codequality`; the [CLI README](https://github.com/vericto/vericto-cli#cicd)
+`--format gitlab-codequality`; the [CLI README](https://github.com/vericto/cli#cicd)
 has a ready-made job.
 
 ## Changed files
@@ -386,7 +386,7 @@ changed, the check passes and no SQL is sent.
 ## Security
 
 - **Checksum verification.** The CLI is downloaded from the
-  [vericto-cli](https://github.com/vericto/vericto-cli/releases) release that
+  [vericto-cli](https://github.com/vericto/cli/releases) release that
   `cli-version` pins, never from `latest`. Its SHA-256 is verified against the
   release's `.sha256` file before the archive is extracted; a mismatch stops
   the action. A cached download is re-verified on every run, and the binary on
@@ -405,7 +405,7 @@ changed, the check passes and no SQL is sent.
   single argument.
 - **Pinned dependencies.** Every action this action uses is pinned by commit
   SHA. You can pin this action the same way:
-  `uses: vericto/check-sql@<full commit SHA> # v1.4.1`.
+  `uses: vericto/sql-check@<full commit SHA> # v1.4.1`.
 
 Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
@@ -416,7 +416,7 @@ anyone else, and evaluates on the runner.
 
 Online, checking SQL means sending it to your Vericto workspace, which
 evaluates it with your rules. What is sent, per the
-[CLI design](https://github.com/vericto/vericto-cli/blob/main/DESIGN.md):
+[CLI design](https://github.com/vericto/cli/blob/main/DESIGN.md):
 
 - **Only the files selected for the check** (the changed `*.sql` files, or
   `files`) and their paths, to your workspace's API only, over TLS
@@ -448,7 +448,7 @@ unterminated quotes) part of a literal was sent as written. In 1.8.2 the
 sanitized telemetry no longer leaks literal fragments: the sanitizer ends
 every literal where the dialect's own lexer ends it, and replaces whatever it
 cannot read with certainty. See the
-[CLI changelog for 1.8.2](https://github.com/vericto/vericto-cli/blob/main/CHANGELOG.md#182---2026-10-18).
+[CLI changelog for 1.8.2](https://github.com/vericto/cli/blob/main/CHANGELOG.md#182---2026-10-18).
 
 Nothing changes for a workspace in `raw` mode. If you pin `cli-version`, your
 pin still applies; with a `sanitized` workspace, pin `1.8.2` or later. The
@@ -459,7 +459,7 @@ action 1.4.0.
 
 - [vericto.com](https://vericto.com)
 - [Documentation](https://vericto.com/docs)
-- [Vericto CLI](https://github.com/vericto/vericto-cli)
+- [Vericto CLI](https://github.com/vericto/cli)
 - [Changelog](CHANGELOG.md)
 
 ## Versioning
@@ -508,7 +508,7 @@ the Functional Source License (FSL-1.1-ALv2) for 1.10.0 to 1.13.3, and the
 Elastic License 2.0 for 1.9.1 and earlier. The default `cli-version`, 2.0.0,
 is AGPL-3.0-only (action 1.2.0 to 1.3.0 defaulted to 1.12.0, under
 FSL-1.1-ALv2). See its
-[LICENSING.md](https://github.com/vericto/vericto-cli/blob/main/LICENSING.md).
+[LICENSING.md](https://github.com/vericto/cli/blob/main/LICENSING.md).
 The Vericto service it calls is offered under its own
 [terms](https://vericto.com/terms).
 
@@ -534,7 +534,7 @@ steps:
   - uses: actions/checkout@v7
     with:
       fetch-depth: 0
-  - uses: vericto/check-sql@v1
+  - uses: vericto/sql-check@v1
     with:
       offline: true
 ```
