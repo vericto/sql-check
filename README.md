@@ -149,7 +149,7 @@ jobs:
 |---|---|---|
 | Account, key | none | a Vericto workspace; API key or OIDC |
 | Network | none: no SQL leaves the runner | the selected SQL goes to your workspace, sanitized if it says so |
-| Rules | the CLI's standard rules (42 in CLI 2.0.0), at their default severities | your workspace's rules: the standard rules with your overrides, plus custom rules |
+| Rules | the CLI's standard rules (42 in CLI 2.4.2), at their default severities | your workspace's rules: the standard rules with your overrides, plus custom rules |
 | Business policies, sensitive columns, masking | no | yes |
 | Granularity | one result per file, with its strongest finding, at line 1 | one result per statement, at its line |
 | Check history and audit trail in the dashboard | no record anywhere | every check recorded, with the commit, run and actor |
@@ -162,7 +162,7 @@ workspace's policy and not evidence that a check took place. Every offline
 result says so: the CLI titles its annotations `Vericto (offline)`, the SARIF
 and JSON reports carry `"mode": "offline"` and the engine version, the job
 summary has a `Mode` row, and the `mode` output is `offline`. Offline needs
-CLI 1.9.0 or later (1.11.0 on Windows runners); the default, 2.0.0, has it.
+CLI 1.9.0 or later (1.11.0 on Windows runners); the default, 2.4.2, has it.
 The CLI's [offline mode](https://github.com/vericto/cli#offline-mode)
 has the details.
 
@@ -205,7 +205,7 @@ has the details.
 | `upload-sarif` | `true` | Upload the SARIF report to Code Scanning (only with `format: sarif`). |
 | `api-url` | CLI default | Vericto API base URL (`https://api.vericto.com`). |
 | `timeout` | CLI default (30) | Per-request timeout, in seconds. |
-| `cli-version` | `2.0.0` | Vericto CLI release to install. Pinned per action release; `latest` is rejected. See [Sanitized mode](#sanitized-mode-needs-cli-182-or-later) before pinning an older one; Windows ARM64 runners need 1.11.0 or later. |
+| `cli-version` | `2.4.2` | Vericto CLI release to install. Pinned per action release; `latest` is rejected. See [Sanitized mode](#sanitized-mode-needs-cli-182-or-later) before pinning an older one; Windows ARM64 runners need 1.11.0 or later. |
 | `working-directory` | `.` | Where the check runs (where `.vericto.toml` lives). With `changed`, it must be the root of the checkout. |
 
 `fail_on` (which severity fails the run) is read from `.vericto.toml`; the
@@ -405,7 +405,7 @@ changed, the check passes and no SQL is sent.
   single argument.
 - **Pinned dependencies.** Every action this action uses is pinned by commit
   SHA. You can pin this action the same way:
-  `uses: vericto/sql-check@<full commit SHA> # v1.4.1`.
+  `uses: vericto/sql-check@<full commit SHA> # v1.5.0`.
 
 Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
@@ -452,8 +452,8 @@ cannot read with certainty. See the
 
 Nothing changes for a workspace in `raw` mode. If you pin `cli-version`, your
 pin still applies; with a `sanitized` workspace, pin `1.8.2` or later. The
-default was CLI 1.12.0 from action 1.2.0 to 1.3.0, and is CLI 2.0.0 since
-action 1.4.0.
+default was CLI 1.12.0 from action 1.2.0 to 1.3.0, CLI 2.0.0 from action
+1.4.0, and is CLI 2.4.2 since action 1.5.0.
 
 ## Links
 
@@ -466,7 +466,7 @@ action 1.4.0.
 
 Releases follow [Semantic Versioning](https://semver.org). The major tag
 (`v1`) moves to each compatible release, the usual convention for GitHub
-Actions; `@v1.4.1` or a commit SHA stays fixed. Each action release pins a
+Actions; `@v1.5.0` or a commit SHA stays fixed. Each action release pins a
 CLI version, and a CLI bump ships as a new action release.
 
 ## Tests
@@ -505,7 +505,7 @@ including commercially; a commercial license from Vericto S.A.S.
 ([legal@vericto.com](mailto:legal@vericto.com)) is available for closed or
 embedded use. Earlier CLI releases keep the license they were released with:
 the Functional Source License (FSL-1.1-ALv2) for 1.10.0 to 1.13.3, and the
-Elastic License 2.0 for 1.9.1 and earlier. The default `cli-version`, 2.0.0,
+Elastic License 2.0 for 1.9.1 and earlier. The default `cli-version`, 2.4.2,
 is AGPL-3.0-only (action 1.2.0 to 1.3.0 defaulted to 1.12.0, under
 FSL-1.1-ALv2). See its
 [LICENSING.md](https://github.com/vericto/cli/blob/main/LICENSING.md).
@@ -554,7 +554,7 @@ su espacio de trabajo.
   credencial configurada nunca pasa a offline si la API falla.
 - Para no guardar una clave, use OIDC: `oidc: true`, `workspace: ws_...` y el
   permiso `id-token: write`.
-- La acción descarga una versión fija del CLI (2.0.0 por defecto) y
+- La acción descarga una versión fija del CLI (2.4.2 por defecto) y
   verifica su SHA-256 antes de extraerlo. La clave de API se pasa solo por variable de entorno y nunca
   aparece en la línea de comandos.
 - En modo online, el SQL seleccionado se envía a su espacio de trabajo para
@@ -567,7 +567,7 @@ bajo ella. La CLI de Vericto que la action descarga tiene su propia licencia:
 desde la 2.0.0 es código abierto bajo la AGPL-3.0-only, de uso libre en
 producción, también comercial, con una licencia comercial de Vericto S.A.S.
 ([legal@vericto.com](mailto:legal@vericto.com)) para uso cerrado o embebido.
-La 2.0.0, que instala por defecto, es AGPL-3.0-only. Las versiones anteriores
+La 2.4.2, que instala por defecto, es AGPL-3.0-only. Las versiones anteriores
 conservan su licencia (FSL-1.1-ALv2 de la 1.10.0 a la 1.13.3, incluida la
 1.12.0 que instalaban por defecto las versiones 1.2.0 a 1.3.0 de la acción;
 Elastic License 2.0 hasta la 1.9.1). La
